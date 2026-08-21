@@ -9,7 +9,7 @@ from typing import Any
 from google import genai
 
 import config
-from state import leer_json
+from src.state import leer_json
 
 INSTRUCCIONES = """
 Eres un planificador de tardes culturales.
@@ -42,7 +42,6 @@ def preguntar_al_modelo(estado: dict[str, Any], mensaje_usuario: str) -> dict[st
     if not api_key:
         raise RuntimeError("Falta GEMINI_API_KEY")
 
-    # No mandamos traza al modelo (ruido)
     estado_para_prompt = {k: v for k, v in estado.items() if k != "traza"}
     prompt = (
         INSTRUCCIONES

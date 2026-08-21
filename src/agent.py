@@ -1,4 +1,4 @@
-"""Contrato público: un turno de conversación con control de errores y traza."""
+"""Orquestación pública: procesar_turno (estado + done + traza)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from typing import Any
 
 import config
 from gemini_auth import configurar_gemini_api_key
-from llm import preguntar_al_modelo
-from state import actualizar_estado, calcular_done, crear_estado
+from src.llm import preguntar_al_modelo
+from src.state import actualizar_estado, calcular_done, crear_estado
 
 
 def procesar_turno(estado: dict[str, Any], mensaje: str) -> dict[str, Any]:
@@ -22,7 +22,6 @@ def procesar_turno(estado: dict[str, Any], mensaje: str) -> dict[str, Any]:
         nuevo["respuesta"] = "Escribe un mensaje (intereses, presupuesto, zona…)."
         return nuevo
 
-    # Primer mensaje: anclar pedido_original si venía vacío
     if not estado.get("pedido_original"):
         estado = {**estado, "pedido_original": mensaje}
 
@@ -74,7 +73,7 @@ def run_demo(
 
     if not estado.get("done") and not estado.get("error"):
         if len(estado.get("traza") or []) >= limit or len(msgs) > limit:
-            estado["respuesta"] = estado.get("respuesta") or (
-                "He parado por max_turns; esto es lo que llevo del plan."
-            )
+            aviso = "He parado por max_turns; esto es lo que llevo del plan."
+            prev = (estado.get("respuesta") or "").strip()
+            estado["respuesta"] = f"{prev}\n\n{aviso}".strip() if prev else aviso
     return estado

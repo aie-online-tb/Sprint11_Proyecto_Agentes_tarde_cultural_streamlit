@@ -8,8 +8,8 @@ from __future__ import annotations
 import streamlit as st
 
 import config
-from agent import procesar_turno
-from state import crear_estado
+from src.agent import procesar_turno
+from src.state import crear_estado
 
 st.set_page_config(
     page_title="Agente tarde cultural",
@@ -25,7 +25,7 @@ with st.sidebar:
         max_value=12,
         value=config.MAX_TURNS_DEFAULT,
     )
-    st.caption("Tope de mensajes de usuario → LLM (Bloque 3).")
+    st.caption("Tope de mensajes de usuario → LLM.")
     if st.button("Nueva conversación", use_container_width=True):
         st.session_state.messages = [
             {
@@ -40,19 +40,16 @@ with st.sidebar:
         st.rerun()
 
 st.title("Agente · tarde cultural")
-st.caption(
-    "Workout 3 — conversación + AgentState + max_turns + Streamlit "
-    "(mismo contrato que el Workout 2)"
-)
+st.caption("Sprint 11 — conversación + AgentState + max_turns + Streamlit")
 
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
             "role": "assistant",
-            "content":  (
-                    "Hola — soy el planificador cultural. "
-                    "Cuéntame qué plan quieres hacer; iré preguntando lo que falte."
-                ),
+            "content": (
+                "Hola — soy el planificador cultural. "
+                "Cuéntame qué plan quieres hacer; iré preguntando lo que falte."
+            ),
         }
     ]
 if "agent_state" not in st.session_state:
@@ -89,9 +86,10 @@ if prompt := st.chat_input(
 
         texto = estado.get("respuesta") or "(Sin respuesta)"
         plan = estado.get("plan") or []
-        if plan and estado.get("done"):
+        if plan:
+            etiqueta = "Plan" if estado.get("done") else "Plan (borrador)"
             bullets = "\n".join(f"- {item}" for item in plan)
-            texto = f"{texto}\n\n**Plan:**\n{bullets}"
+            texto = f"{texto}\n\n**{etiqueta}:**\n{bullets}"
         st.markdown(texto)
         st.session_state.messages.append({"role": "assistant", "content": texto})
 

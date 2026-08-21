@@ -1,4 +1,4 @@
-"""Autenticación Gemini — misma idea que el proyecto RAG de S10."""
+"""Carga GEMINI_API_KEY desde .env o prompt interactivo."""
 
 from __future__ import annotations
 

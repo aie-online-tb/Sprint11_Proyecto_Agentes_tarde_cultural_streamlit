@@ -1,4 +1,4 @@
-"""Estado del agente (mismo contrato que el Workout 2) + traza/error."""
+"""Estado del agente: preferencias, plan, done, traza."""
 
 from __future__ import annotations
 
